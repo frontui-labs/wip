@@ -1,0 +1,224 @@
+---
+const PROGRESS = [
+  { label: 'Design System', pct: 85 },
+  { label: 'Component Library', pct: 72 },
+  { label: 'Blog Engine', pct: 61 },
+  { label: 'Launch', pct: 33 },
+]
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="frontui.dev — a design system and frontend playground. Coming soon." />
+  <title>frontui.dev — building something cool</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/global.css" />
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+
+  <main class="container">
+
+    <header class="header">
+      <div class="logo">
+        <span class="logo-bracket">[</span>
+        <span class="logo-text">frontui.dev</span>
+        <span class="logo-bracket">]</span>
+      </div>
+      <p class="tagline">building a design system + frontend playground</p>
+    </header>
+
+    <section aria-label="Build log">
+      <div class="terminal">
+        <div class="terminal-header">
+          <div class="dot dot-red"></div>
+          <div class="dot dot-yellow"></div>
+          <div class="dot dot-green"></div>
+          <span class="terminal-title">~/frontui.dev — build.sh</span>
+        </div>
+        <div class="terminal-body">
+          <div id="terminal-output"></div>
+          <span id="cursor" class="cursor">█</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Build progress">
+      <p class="section-label">// build progress</p>
+      <div class="progress-list">
+        {PROGRESS.map(({ label, pct }) => (
+          <div>
+            <div class="progress-meta">
+              <span class="progress-label">{label}</span>
+              <span class="progress-pct">{pct}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" data-pct={pct}></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="notify-section" aria-label="Get notified">
+      <h2 class="notify-title">get notified when we launch</h2>
+      <p class="notify-sub">no spam. just one email when it's live.</p>
+      <form id="notify-form" class="notify-form" novalidate>
+        <input
+          type="email"
+          id="email-input"
+          class="notify-input"
+          placeholder="your@email.com"
+          required
+          autocomplete="email"
+        />
+        <button type="submit" class="notify-btn">
+          <span>notify me</span>
+          <span class="btn-arrow" aria-hidden="true">→</span>
+        </button>
+      </form>
+      <div id="notify-success" class="notify-success" hidden>
+        <span class="success-icon" aria-hidden="true">✓</span>
+        <span>you're on the list. see you soon.</span>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <a
+        href="https://github.com/frontui-labs"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="footer-link"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
+        </svg>
+        github
+      </a>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <span>building in public</span>
+    </footer>
+
+  </main>
+
+  <script>
+    const output = document.getElementById('terminal-output')!
+    const cursor = document.getElementById('cursor')!
+
+    const LINES: { type: string; cls?: string; text: string }[] = [
+      { type: 'cmd',   text: 'cd ~/frontui.dev' },
+      { type: 'empty', text: '' },
+      { type: 'cmd',   text: 'bun install' },
+      { type: 'out',   cls: 't-success',  text: '✓ 912 packages installed [1.8s]' },
+      { type: 'empty', text: '' },
+      { type: 'cmd',   text: 'bun run build:design-system' },
+      { type: 'out',   cls: 't-muted',    text: '  compiling tokens, Button, Input, Modal...' },
+      { type: 'out',   cls: 't-progress', text: '  [████████░░░░] 72%' },
+      { type: 'out',   cls: 't-warn',     text: '  ⚠  3 components still in review' },
+      { type: 'empty', text: '' },
+      { type: 'cmd',   text: 'bun run build:blog' },
+      { type: 'out',   cls: 't-muted',    text: '  generating 12 posts + rss feed...' },
+      { type: 'out',   cls: 't-progress', text: '  [███████░░░░░] 61%' },
+      { type: 'empty', text: '' },
+      { type: 'cmd',   text: 'bun run deploy --target production' },
+      { type: 'out',   cls: 't-muted',    text: '  pushing to frontui.dev...' },
+      { type: 'out',   cls: 't-pending',  text: '  ⏳ eta: soon™' },
+    ]
+
+    let lineIdx = 0
+    let charIdx = 0
+    let el: HTMLElement | null = null
+
+    function addLine(cls: string) {
+      const div = document.createElement('div')
+      div.className = 't-line' + (cls ? ' ' + cls : '')
+      output.appendChild(div)
+      return div
+    }
+
+    function scrollBottom() {
+      const body = output.closest('.terminal-body') as HTMLElement
+      if (body) body.scrollTop = body.scrollHeight
+    }
+
+    function next() {
+      if (lineIdx >= LINES.length) {
+        cursor.classList.add('visible')
+        return
+      }
+
+      const line = LINES[lineIdx]
+
+      if (line.type === 'empty') {
+        addLine('t-empty')
+        lineIdx++
+        setTimeout(next, 50)
+        return
+      }
+
+      if (line.type === 'out') {
+        addLine(line.cls ?? '')!.textContent = line.text
+        lineIdx++
+        scrollBottom()
+        setTimeout(next, 120)
+        return
+      }
+
+      // typed cmd line
+      if (!el) {
+        el = addLine('t-cmd')
+        const prompt = document.createElement('span')
+        prompt.className = 't-prompt'
+        prompt.textContent = '$ '
+        el.appendChild(prompt)
+      }
+
+      if (charIdx < line.text.length) {
+        el.appendChild(document.createTextNode(line.text[charIdx]))
+        charIdx++
+        scrollBottom()
+        setTimeout(next, 32)
+      } else {
+        charIdx = 0
+        el = null
+        lineIdx++
+        scrollBottom()
+        setTimeout(next, 500)
+      }
+    }
+
+    setTimeout(next, 1000)
+
+    // Progress bars — animate on scroll into view
+    document.querySelectorAll<HTMLElement>('.progress-fill').forEach(fill => {
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            fill.style.width = fill.dataset.pct + '%'
+            io.disconnect()
+          }
+        })
+      }, { threshold: 0.5 })
+      io.observe(fill)
+    })
+
+    // Email form — frontend-only (hook up to a service later)
+    const form = document.getElementById('notify-form') as HTMLFormElement
+    const successEl = document.getElementById('notify-success')!
+
+    form.addEventListener('submit', e => {
+      e.preventDefault()
+      if (!form.checkValidity()) return
+      form.hidden = true
+      successEl.removeAttribute('hidden')
+    })
+  </script>
+</body>
+</html>
